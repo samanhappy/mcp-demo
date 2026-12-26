@@ -1,0 +1,62 @@
+{
+  "name": "@samanhappy/mcp-demo",
+  "version": "0.1.0",
+  "description": "Experience MCP through real-world workflows. A comprehensive, scenario-driven demonstration of modern MCP capabilities.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samanhappy/mcp-demo.git"
+  },
+  "homepage": "https://github.com/samanhappy/mcp-demo#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "demo",
+    "mcp-apps",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "build": "pnpm build:server && pnpm build:app",
+    "build:server": "tsc -p tsconfig.json",
+    "build:app": "vite build",
+    "predev": "pnpm build:app",
+    "dev": "tsx watch src/index.ts --transport http",
+    "start": "node dist/index.js --transport http",
+    "prestdio": "pnpm build:app",
+    "stdio": "tsx src/index.ts --transport stdio",
+    "prehttp": "pnpm build:app",
+    "http": "tsx src/index.ts --transport http",
+    "client": "tsx src/client.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.app.json --noEmit",
+    "lint": "eslint src tests vite.config.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/core": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^24.10.1",
+    "eslint": "^9.39.2",
+    "prettier": "^3.8.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1",
+    "vite": "^7.3.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

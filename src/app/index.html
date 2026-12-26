@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="An interactive MCP release dashboard for a simulated software delivery workflow."
+    />
+    <title>Atlas Web · Release Control</title>
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true">
+      <symbol id="i-release" viewBox="0 0 24 24">
+        <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+        <path d="m4.5 7.7 7.5 4.2 7.5-4.2M12 12v9M8 5.2l8 4.5" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M6.1 8.2A7 7 0 0 1 18.7 7L20 12M4 12l1.3 5a7 7 0 0 0 12.6-1.2" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 4.5 4.5L19 7" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="m8 5 11 7-11 7V5Z" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-5-5 5 5-5 5" />
+      </symbol>
+      <symbol id="i-git" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2" />
+        <circle cx="18" cy="6" r="2" />
+        <circle cx="6" cy="19" r="2" />
+        <path d="M6 7v10M8 9c4 0 4-3 8-3" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z" />
+        <path d="M14 3v6h6M8 13h8M8 17h5" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Atlas Release Control home">
+          <span class="brand-mark"
+            ><svg><use href="#i-release"></use></svg
+          ></span>
+          <span>
+            <strong>ATLAS</strong>
+            <span class="brand-divider"></span>
+            <span class="brand-product">Release Control</span>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <span id="connection-badge" class="connection-badge" data-state="connecting">
+            <span class="live-dot"></span>
+            <span id="connection-label">Connecting to MCP</span>
+          </span>
+          <button
+            id="refresh-button"
+            class="button button-secondary button-compact"
+            type="button"
+            disabled
+          >
+            <svg class="icon"><use href="#i-refresh"></use></svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="release-hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span id="repository-name">example/atlas-web</span
+              ><span class="eyebrow-separator">/</span>Release workspace
+            </div>
+            <h1 id="page-title">Ship the next version<br /><span>with confidence.</span></h1>
+            <p class="hero-description">
+              A guided release workflow backed by real MCP tools, resources, progress, and human
+              approval.
+            </p>
+            <div class="pull-request-card">
+              <span class="pr-icon"
+                ><svg class="icon"><use href="#i-git"></use></svg
+              ></span>
+              <div class="pr-copy">
+                <div class="pr-title-line">
+                  <strong id="pr-title">Waiting for a merged pull request</strong>
+                  <span id="pr-number" class="pr-number">PR —</span>
+                </div>
+                <p>
+                  <span id="pr-author">No author loaded</span><span class="dot-separator">·</span
+                  ><code id="pr-commit">-------</code><span class="dot-separator">·</span
+                  ><span id="pr-merged-at">Not merged</span>
+                </p>
+              </div>
+              <button
+                id="receive-button"
+                class="button button-primary button-compact"
+                type="button"
+                disabled
+              >
+                Receive merged PR
+                <svg class="icon"><use href="#i-arrow"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="release-snapshot">
+            <div class="snapshot-topline">
+              <span class="eyebrow">Current release</span>
+              <span id="release-status" class="status-badge" data-status="draft">Not started</span>
+            </div>
+            <strong id="release-id" class="release-id">No active release</strong>
+            <p id="release-updated" class="release-updated">
+              Connect to load the latest server state.
+            </p>
+            <div class="snapshot-metrics">
+              <div><span>Target version</span><strong id="snapshot-version">—</strong></div>
+              <div><span>Channel</span><strong id="snapshot-channel">—</strong></div>
+            </div>
+            <div class="snapshot-footer">
+              <span class="health-dot"></span>
+              <span id="project-health">Project health pending</span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="workflow-nav" aria-label="Release workflow">
+          <ol id="workflow-stepper" class="workflow-stepper">
+            <li data-step="0">
+              <span class="step-marker"
+                ><span class="step-number">1</span
+                ><svg class="icon"><use href="#i-check"></use></svg></span
+              ><span><strong>Merge</strong><small>Pull request</small></span>
+            </li>
+            <li data-step="1">
+              <span class="step-marker"
+                ><span class="step-number">2</span
+                ><svg class="icon"><use href="#i-check"></use></svg></span
+              ><span><strong>Preflight</strong><small>3 checks</small></span>
+            </li>
+            <li data-step="2">
+              <span class="step-marker"
+                ><span class="step-number">3</span
+                ><svg class="icon"><use href="#i-check"></use></svg></span
+              ><span><strong>Configure</strong><small>Version & notes</small></span>
+            </li>
+            <li data-step="3">
+              <span class="step-marker"
+                ><span class="step-number">4</span
+                ><svg class="icon"><use href="#i-check"></use></svg></span
+              ><span><strong>Approve</strong><small>Named human</small></span>
+            </li>
+            <li data-step="4">
+              <span class="step-marker"
+                ><span class="step-number">5</span
+                ><svg class="icon"><use href="#i-check"></use></svg></span
+              ><span><strong>Release</strong><small>Build & publish</small></span>
+            </li>
+          </ol>
+        </nav>
+
+        <div id="notice" class="notice" data-tone="info" role="status" aria-live="polite">
+          <span class="notice-indicator"></span>
+          <div>
+            <strong id="notice-title">Establishing a real MCP connection</strong>
+            <p id="notice-message">
+              Initializing the browser client and negotiating protocol capabilities.
+            </p>
+          </div>
+          <span id="busy-label" class="busy-label" hidden>Working</span>
+        </div>
+
+        <div class="workspace">
+          <div class="main-column">
+            <section class="panel" aria-labelledby="preflight-title">
+              <div class="panel-header">
+                <div>
+                  <span class="section-kicker">01 · Verify</span>
+                  <h2 id="preflight-title">Preflight checks</h2>
+                  <p>Validate the merged commit before configuring a release.</p>
+                </div>
+                <button
+                  id="preflight-button"
+                  class="button button-secondary"
+                  type="button"
+                  disabled
+                >
+                  <svg class="icon"><use href="#i-play"></use></svg>
+                  <span id="preflight-button-label">Run checks</span>
+                </button>
+              </div>
+              <ul class="check-list" aria-label="Preflight check results">
+                <li data-check="Unit tests" data-status="pending">
+                  <span class="check-state"
+                    ><svg class="icon"><use href="#i-check"></use></svg
+                  ></span>
+                  <div>
+                    <strong>Unit tests</strong>
+                    <p>Waiting for preflight</p>
+                  </div>
+                  <span class="check-label">Pending</span>
+                </li>
+                <li data-check="Changelog" data-status="pending">
+                  <span class="check-state"
+                    ><svg class="icon"><use href="#i-check"></use></svg
+                  ></span>
+                  <div>
+                    <strong>Changelog</strong>
+                    <p>Waiting for preflight</p>
+                  </div>
+                  <span class="check-label">Pending</span>
+                </li>
+                <li data-check="Artifact integrity" data-status="pending">
+                  <span class="check-state"
+                    ><svg class="icon"><use href="#i-check"></use></svg
+                  ></span>
+                  <div>
+                    <strong>Artifact integrity</strong>
+                    <p>Waiting for preflight</p>
+                  </div>
+                  <span class="check-label">Pending</span>
+                </li>
+              </ul>
+              <div id="preflight-progress" class="operation-progress" hidden>
+                <div>
+                  <span id="preflight-progress-label">Running preflight checks</span
+                  ><span id="preflight-progress-value">In progress</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-label="Preflight progress">
+                  <span id="preflight-progress-bar"></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="configuration-title">
+              <div class="panel-header">
+                <div>
+                  <span class="section-kicker">02 · Configure</span>
+                  <h2 id="configuration-title">Release details</h2>
+                  <p>Choose exactly what will be built and published.</p>
+                </div>
+                <span class="panel-meta">Current <strong id="current-version">0.1.0</strong></span>
+              </div>
+              <form id="configuration-form">
+                <div class="form-grid">
+                  <label class="field">
+                    <span>Release version</span>
+                    <input
+                      id="version-input"
+                      name="version"
+                      type="text"
+                      value="0.2.0"
+                      placeholder="0.2.0"
+                      pattern="(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?"
+                      required
+                      disabled
+                    />
+                    <small>Semantic version, greater than the current release.</small>
+                  </label>
+                  <fieldset class="field channel-field">
+                    <legend>Release channel</legend>
+                    <div class="channel-options">
+                      <label
+                        ><input type="radio" name="channel" value="stable" checked disabled /><span
+                          ><strong>Stable</strong><small>General availability</small></span
+                        ></label
+                      >
+                      <label
+                        ><input type="radio" name="channel" value="beta" disabled /><span
+                          ><strong>Beta</strong><small>Early validation</small></span
+                        ></label
+                      >
+                    </div>
+                  </fieldset>
+                </div>
+                <label class="field notes-field">
+                  <span>Release notes</span>
+                  <textarea
+                    id="notes-input"
+                    name="notes"
+                    rows="4"
+                    maxlength="2000"
+                    required
+                    disabled
+                  >
+Scenario-driven release workflow with preflight verification and an interactive MCP dashboard.</textarea>
+                  <small>Included with the simulated registry publication.</small>
+                </label>
+                <div class="form-actions">
+                  <p>
+                    <svg class="icon"><use href="#i-file"></use></svg>Saving new details invalidates
+                    any earlier approval.
+                  </p>
+                  <button
+                    id="configure-button"
+                    class="button button-primary"
+                    type="submit"
+                    disabled
+                  >
+                    <span id="configure-button-label">Save configuration</span>
+                    <svg class="icon"><use href="#i-arrow"></use></svg>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel approval-panel" aria-labelledby="approval-title">
+              <div class="panel-header">
+                <div>
+                  <span class="section-kicker">03 · Review</span>
+                  <h2 id="approval-title">Explicit human approval</h2>
+                  <p>The server verifies the named approver and exact target version.</p>
+                </div>
+                <span class="security-badge"
+                  ><svg class="icon"><use href="#i-lock"></use></svg>Required</span
+                >
+              </div>
+              <form id="approval-form">
+                <label class="field approver-field">
+                  <span>Approver name</span>
+                  <input
+                    id="approver-input"
+                    name="approvedBy"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="Your full name"
+                    required
+                    disabled
+                  />
+                </label>
+                <label class="approval-checkbox">
+                  <input id="approval-checkbox" type="checkbox" disabled />
+                  <span
+                    ><strong>I explicitly approve this release.</strong
+                    ><small id="approval-checkbox-detail"
+                      >Configure a release to enable approval.</small
+                    ></span
+                  >
+                </label>
+                <div id="approval-receipt" class="approval-receipt" hidden>
+                  <svg class="icon"><use href="#i-check"></use></svg>
+                  <div>
+                    <strong id="approval-receipt-title">Approval recorded</strong>
+                    <p id="approval-receipt-detail"></p>
+                  </div>
+                </div>
+                <button
+                  id="approve-button"
+                  class="button button-indigo button-full"
+                  type="submit"
+                  disabled
+                >
+                  <svg class="icon"><use href="#i-check"></use></svg>
+                  Record explicit approval
+                </button>
+              </form>
+            </section>
+
+            <section id="execute-panel" class="panel execute-panel" aria-labelledby="execute-title">
+              <div class="execute-copy">
+                <span class="section-kicker">04 · Ship</span>
+                <h2 id="execute-title">Ready when you are.</h2>
+                <p id="execute-description">
+                  Execution unlocks only after the MCP server records explicit approval.
+                </p>
+                <div class="execute-summary">
+                  <div><span>Version</span><strong id="execute-version">—</strong></div>
+                  <div><span>Channel</span><strong id="execute-channel">—</strong></div>
+                  <div><span>Approved by</span><strong id="execute-approver">—</strong></div>
+                </div>
+              </div>
+              <div class="execute-action">
+                <button
+                  id="execute-button"
+                  class="button button-execute button-full"
+                  type="button"
+                  disabled
+                >
+                  <svg class="icon"><use href="#i-lock"></use></svg>
+                  <span id="execute-button-label">Execute release</span>
+                  <svg class="icon execute-arrow"><use href="#i-arrow"></use></svg>
+                </button>
+                <p id="execute-hint">
+                  <svg class="icon"><use href="#i-lock"></use></svg>Approval gate enforced by the
+                  server
+                </p>
+              </div>
+              <div id="execute-progress" class="operation-progress execute-progress" hidden>
+                <div>
+                  <span id="execute-progress-label">Executing release</span
+                  ><span id="execute-progress-value">In progress</span>
+                </div>
+                <div
+                  class="progress-track"
+                  role="progressbar"
+                  aria-label="Release execution progress"
+                >
+                  <span id="execute-progress-bar"></span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="side-column" aria-label="Release activity and project context">
+            <section class="panel activity-panel" aria-labelledby="activity-title">
+              <div class="side-panel-header">
+                <div>
+                  <span class="section-kicker">Server timeline</span>
+                  <h2 id="activity-title">Activity</h2>
+                </div>
+                <span id="activity-count" class="count-badge">0 events</span>
+              </div>
+              <ol id="activity-feed" class="activity-feed">
+                <li class="activity-empty">
+                  <span class="empty-pulse"></span><strong>No activity yet</strong>
+                  <p>Real release events will appear here after the merged PR is received.</p>
+                </li>
+              </ol>
+              <div class="activity-source">
+                <span class="live-dot"></span>Structured tool output · get_release
+              </div>
+            </section>
+
+            <section class="panel context-panel" aria-labelledby="context-title">
+              <div class="side-panel-header">
+                <div>
+                  <span class="section-kicker">MCP resource</span>
+                  <h2 id="context-title">Project context</h2>
+                </div>
+                <span class="resource-scheme">project://</span>
+              </div>
+              <dl class="project-facts">
+                <div>
+                  <dt>Project</dt>
+                  <dd id="project-name">Atlas Web</dd>
+                </div>
+                <div>
+                  <dt>Default branch</dt>
+                  <dd id="project-branch">main</dd>
+                </div>
+                <div>
+                  <dt>Open pull requests</dt>
+                  <dd id="project-open-prs">—</dd>
+                </div>
+                <div>
+                  <dt>Active releases</dt>
+                  <dd id="project-active-releases">—</dd>
+                </div>
+              </dl>
+              <div class="skill-card">
+                <span class="skill-monogram">RM</span>
+                <div>
+                  <strong id="skill-name">release-management</strong>
+                  <p id="skill-version">Skill v1.0.0</p>
+                </div>
+                <span class="loaded-badge">Loaded</span>
+              </div>
+              <details class="changelog-details">
+                <summary>
+                  <span
+                    ><svg class="icon"><use href="#i-file"></use></svg>View project changelog</span
+                  ><span class="summary-plus">+</span>
+                </summary>
+                <pre id="changelog-content">Loading project://changelog through MCP…</pre>
+              </details>
+            </section>
+          </aside>
+        </div>
+
+        <footer class="protocol-footer" aria-label="MCP protocol capabilities">
+          <div class="protocol-intro">
+            <span class="protocol-mark">MCP</span>
+            <div>
+              <strong>Real protocol, simulated delivery.</strong>
+              <p id="endpoint-label">No parallel REST API or local release mutations.</p>
+            </div>
+          </div>
+          <div class="capability-strip">
+            <div>
+              <span class="capability-dot"></span><span>Transport</span
+              ><strong id="capability-transport">Connecting</strong>
+            </div>
+            <div>
+              <span class="capability-dot"></span><span>Protocol</span
+              ><strong id="capability-protocol">Auto negotiation</strong>
+            </div>
+            <div>
+              <span class="capability-dot"></span><span>Tasks</span
+              ><strong id="capability-tasks">Detecting</strong>
+            </div>
+            <div>
+              <span class="capability-dot"></span><span>Events</span
+              ><strong id="capability-events">Detecting</strong>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
