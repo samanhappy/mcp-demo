@@ -1,0 +1,70 @@
+.dockerignore
+  h_18676a549cd52a 1-18
+.github/workflows/ci.yml
+  h_18676a549cd52a 1-37
+.gitignore
+  h_18676a549cd52a 1-9
+.prettierignore
+  h_18676a549cd52a 1-5
+.prettierrc
+  h_18676a549cd52a 1-5
+Dockerfile
+  h_18676a549cd52a 1-36
+LICENSE
+  h_18676a549cd52a 1-21
+README.md
+  h_18676a549cd52a 1-332
+docs/architecture.md
+  h_18676a549cd52a 1-218
+eslint.config.js
+  h_18676a549cd52a 1-14
+package.json
+  h_18676a549cd52a 1-62
+pnpm-lock.yaml
+  h_18676a549cd52a 1-1792
+skills/release-management/SKILL.md
+  h_18676a549cd52a 1-27
+skills/release-management/references/release-checklist.md
+  h_18676a549cd52a 1-9
+src/app/index.html
+  h_18676a549cd52a 1-513
+src/app/main.ts
+  h_18676a549cd52a 1-1083
+src/app/style.css
+  h_18676a549cd52a 1-1623
+src/client.ts
+  h_18676a549cd52a 1-298
+src/domain/project.ts
+  h_18676a549cd52a 1-31
+src/domain/release-manager.ts
+  h_18676a549cd52a 1-277
+src/index.ts
+  h_18676a549cd52a 1-83
+src/protocol/runtime.ts
+  h_18676a549cd52a 1-73
+src/protocol/schemas.ts
+  h_18676a549cd52a 1-73
+src/server.ts
+  h_18676a549cd52a 1-472
+tests/release-manager.test.ts
+  h_18676a549cd52a 1-172
+tests/server.test.ts
+  h_18676a549cd52a 1-394
+tsconfig.app.json
+  h_18676a549cd52a 1-15
+tsconfig.json
+  h_18676a549cd52a 1-21
+vite.config.ts
+  h_18676a549cd52a 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6d891d7348919da43c27982ab17acb0c8f4aee13",
+  "prompts": {},
+  "humans": {
+    "h_18676a549cd52a": {
+      "author": "samanhappy <samanhappy@gmail.com>"
+    }
+  }
+}
