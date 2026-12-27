@@ -4,7 +4,16 @@
   "description": "Experience MCP through real-world workflows. A comprehensive, scenario-driven demonstration of modern MCP capabilities.",
   "license": "MIT",
   "type": "module",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "mcp-demo": "dist/index.js"
+  },
+  "files": [
+    "dist/",
+    "skills/"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/samanhappy/mcp-demo.git"
@@ -33,6 +42,7 @@
     "prehttp": "pnpm build:app",
     "http": "tsx src/index.ts --transport http",
     "client": "tsx src/client.ts",
+    "prepack": "pnpm check",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.app.json --noEmit",
     "lint": "eslint src tests vite.config.ts",

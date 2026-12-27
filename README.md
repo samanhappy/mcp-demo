@@ -34,7 +34,32 @@ HTTP transports. It requires no GitHub account, CI/CD service, API key, or LLM.
 - pnpm 10.34.9. The version is pinned by `packageManager` in `package.json`; Corepack can activate
   it with `corepack enable`.
 
-### Install and run
+### Run directly with npx
+
+No checkout or global installation is required. This starts the HTTP server on
+`http://127.0.0.1:3000`:
+
+```bash
+npx -y @samanhappy/mcp-demo
+```
+
+Open `http://127.0.0.1:3000/` for the Release Dashboard, or connect an MCP client to
+`http://127.0.0.1:3000/mcp`. Set `PORT` or `HOST` to override the default listen address.
+
+For an MCP host that launches stdio servers, use:
+
+```json
+{
+  "mcpServers": {
+    "mcp-demo": {
+      "command": "npx",
+      "args": ["-y", "@samanhappy/mcp-demo", "--transport", "stdio"]
+    }
+  }
+}
+```
+
+### Install and run from source
 
 ```bash
 git clone https://github.com/samanhappy/mcp-demo.git
@@ -190,25 +215,22 @@ adapt the outer structure to your host's configuration format.
 
 ### stdio
 
-Build first so the host can start the compiled server directly:
-
-```bash
-pnpm build
-```
+The published package can be launched directly by an MCP host:
 
 ```json
 {
   "mcpServers": {
     "mcp-demo": {
-      "command": "node",
-      "args": ["/absolute/path/to/mcp-demo/dist/index.js", "--transport", "stdio"]
+      "command": "npx",
+      "args": ["-y", "@samanhappy/mcp-demo", "--transport", "stdio"]
     }
   }
 }
 ```
 
-Replace `/absolute/path/to/mcp-demo` with the checkout path. The server reserves stdout for MCP
-and writes diagnostic logs to stderr.
+For a source checkout, run `pnpm build` and use `node` with
+`/absolute/path/to/mcp-demo/dist/index.js --transport stdio` instead. The server reserves stdout
+for MCP and writes diagnostic logs to stderr.
 
 ### Streamable HTTP
 
