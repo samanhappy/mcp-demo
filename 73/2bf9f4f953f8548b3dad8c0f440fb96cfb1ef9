@@ -1,0 +1,18 @@
+README.md
+  h_18676a549cd52a 37-62,218,224-225,231-233
+package.json
+  h_18676a549cd52a 7-16,45
+src/index.ts
+  h_18676a549cd52a 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "732bf9f4f953f8548b3dad8c0f440fb96cfb1ef9",
+  "prompts": {},
+  "humans": {
+    "h_18676a549cd52a": {
+      "author": "samanhappy <samanhappy@gmail.com>"
+    }
+  }
+}
